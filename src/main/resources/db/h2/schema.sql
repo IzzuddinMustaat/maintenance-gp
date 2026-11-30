@@ -1,3 +1,11 @@
+-- ============================================================================
+-- Spring PetClinic H2 Database Schema
+-- Core Tables: vets, specialties, vet_specialties, types, owners, pets, visits
+-- Relationships:
+--   * vet_specialties links vets (M:N) specialties
+--   * pets references types (N:1) and owners (N:1)
+--   * visits references pets (N:1)
+-- ============================================================================
 DROP TABLE vet_specialties IF EXISTS;
 DROP TABLE vets IF EXISTS;
 DROP TABLE specialties IF EXISTS;
