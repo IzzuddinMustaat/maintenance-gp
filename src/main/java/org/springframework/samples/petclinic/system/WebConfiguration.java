@@ -21,20 +21,20 @@ import java.util.Locale;
  * @author Anuj Ashok Potdar
  */
 
-//configure the application to use a session-based locale resolver and a locale change interceptor. The default locale is set to English, and users can switch languages using a URL parameter.
 @Configuration
 public class WebConfiguration implements WebMvcConfigurer {
-
+	
 	/**
 	 * Uses session storage to remember the user’s language setting across requests.
 	 * Defaults to English if nothing is specified.
 	 * @return session-based {@link LocaleResolver}
-	 */
+	*/
 	@Bean
 	public LocaleResolver localeResolver() {
 		SessionLocaleResolver resolver = new SessionLocaleResolver();
 		resolver.setDefaultLocale(Locale.ENGLISH);
 		return resolver;
+		//configure the application to use a session-based locale resolver and a locale change interceptor. The default locale is set to English, and users can switch languages using a URL parameter.
 	}
 
 	/**

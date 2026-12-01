@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-//make a logger for this class
 package org.springframework.samples.petclinic.system;
 
 import org.springframework.stereotype.Controller;
@@ -22,7 +21,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 class WelcomeController {
-
+	
+	//make a logger for this class
 	@GetMapping("/")
 	public String welcome() {
 		return "welcome";
