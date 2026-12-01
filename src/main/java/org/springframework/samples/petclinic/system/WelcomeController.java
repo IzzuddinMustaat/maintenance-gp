@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 class WelcomeController {
-	
-	//make a logger for this class
+
+	// make a logger for this class
 	@GetMapping("/")
 	public String welcome() {
 		return "welcome";
