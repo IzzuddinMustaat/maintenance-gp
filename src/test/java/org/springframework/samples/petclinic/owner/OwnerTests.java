@@ -18,6 +18,8 @@ package org.springframework.samples.petclinic.owner;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OwnerTests {
@@ -46,6 +48,50 @@ class OwnerTests {
 		owner.addPet(pet);
 
 		assertEquals(1, owner.getPets().size());
+	}
+
+	@Test
+	void addPetIgnoresNullPet() {
+		Owner owner = new Owner();
+
+		owner.addPet(null);
+
+		assertTrue(owner.getPets().isEmpty());
+	}
+
+	@Test
+	void getPetByNameIsCaseInsensitive() {
+		Owner owner = new Owner();
+		Pet pet = new Pet();
+		pet.setId(5);
+		pet.setName("Buddy");
+		owner.addPet(pet);
+
+		assertSame(pet, owner.getPet("buddy"));
+		assertNull(owner.getPet("Max"));
+	}
+
+	@Test
+	void getPetByNameRespectsIgnoreNewFlag() {
+		Owner owner = new Owner();
+		Pet pet = new Pet();
+		pet.setName("Milo");
+		owner.addPet(pet);
+
+		assertSame(pet, owner.getPet("Milo", false));
+		assertNull(owner.getPet("Milo", true));
+	}
+
+	@Test
+	void getPetByIdReturnsMatchingPersistedPet() {
+		Owner owner = new Owner();
+		Pet pet = new Pet();
+		pet.setId(7);
+		pet.setName("Luna");
+		owner.addPet(pet);
+
+		assertSame(pet, owner.getPet(7));
+		assertNull(owner.getPet(99));
 	}
 
 }
