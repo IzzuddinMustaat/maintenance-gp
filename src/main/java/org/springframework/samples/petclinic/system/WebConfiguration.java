@@ -23,7 +23,6 @@ import java.util.Locale;
 
 //configure the application to use a session-based locale resolver and a locale change interceptor. The default locale is set to English, and users can switch languages using a URL parameter.
 @Configuration
-@SuppressWarnings("unused")
 public class WebConfiguration implements WebMvcConfigurer {
 
 	/**
@@ -58,5 +57,4 @@ public class WebConfiguration implements WebMvcConfigurer {
 	public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(localeChangeInterceptor());
 	}
-
 }
