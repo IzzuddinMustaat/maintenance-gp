@@ -53,12 +53,10 @@ public class Person extends BaseEntity {
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
 	}
-<<<<<<< HEAD
 
 	public String getFullName() {
 		return this.firstName + " " + this.lastName;
 	}
-=======
->>>>>>> be8c68100a6cad46c73c0028888291b44296233b
+
 
 }
