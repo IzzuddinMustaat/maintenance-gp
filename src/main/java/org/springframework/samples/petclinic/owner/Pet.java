@@ -74,6 +74,9 @@ public class Pet extends NamedEntity {
 		this.type = type;
 	}
 
+	/**
+	 * Visits are saved together with the pet (cascade ALL) and ordered by date.
+	 */
 	public Collection<Visit> getVisits() {
 		return this.visits;
 	}
