@@ -58,5 +58,4 @@ public class Person extends BaseEntity {
 		return this.firstName + " " + this.lastName;
 	}
 
-
 }
