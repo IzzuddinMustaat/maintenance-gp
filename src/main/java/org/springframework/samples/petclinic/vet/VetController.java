@@ -45,8 +45,7 @@ class VetController {
 	@GetMapping("/vets.html")
 	public String showVetList(@RequestParam(defaultValue = "1") int page, Model model,
 			RedirectAttributes redirectAttributes) {
-		if (page < 1) { // check if (page < 1) before calling findPaginated(page) to avoid
-						// IllegalArgumentException
+		if (page < 1) {
 			redirectAttributes.addAttribute("page", 1);
 			return "redirect:/vets.html";
 		}
