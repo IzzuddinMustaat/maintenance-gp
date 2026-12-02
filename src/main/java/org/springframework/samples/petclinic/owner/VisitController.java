@@ -54,11 +54,13 @@ class VisitController {
 	}
 
 	/**
-	 * Called before each and every @RequestMapping annotated method. 2 goals: - Make sure
-	 * we always have fresh data - Since we do not use the session scope, make sure that
-	 * Pet object always has an id (Even though id is not part of the form fields)
-	 * @param petId
-	 * @return Pet
+	 * Called before each request handled by this controller. Loads the owner and pet from
+	 * the URL, adds both to the model, creates a new Visit, attaches it to the pet and
+	 * returns it as the "visit" model attribute.
+	 * @param ownerId the id of the owner from the URL
+	 * @param petId the id of the pet from the URL
+	 * @param model the model that receives the "pet" and "owner" attributes
+	 * @return the new Visit that the form is bound to
 	 */
 	@ModelAttribute("visit")
 	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
