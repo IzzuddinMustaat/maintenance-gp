@@ -68,7 +68,9 @@ public class Vet extends Person {
 	}
 
 	public void addSpecialty(Specialty specialty) {
-		getSpecialtiesInternal().add(specialty);
+		if (specialty != null) {
+			getSpecialtiesInternal().add(specialty);
+		}
 	}
 
 }
