@@ -38,4 +38,35 @@ class VetTests {
 		assertThat(other.getId()).isEqualTo(vet.getId());
 	}
 
+	@Test
+	void addSpecialtyIgnoresNullSpecialty() {
+		Vet vet = new Vet();
+		vet.addSpecialty(null);
+		assertThat(vet.getNrOfSpecialties()).isZero();
+		assertThat(vet.getSpecialties()).isEmpty();
+	}
+
+	@Test
+	void getSpecialtiesReturnsSpecialtiesSortedByName() {
+		Vet vet = new Vet();
+		Specialty surgery = new Specialty();
+		surgery.setName("surgery");
+		Specialty dentistry = new Specialty();
+		dentistry.setName("dentistry");
+
+		vet.addSpecialty(surgery);
+		vet.addSpecialty(dentistry);
+
+		assertThat(vet.getNrOfSpecialties()).isEqualTo(2);
+		assertThat(vet.getSpecialties()).extracting(Specialty::getName).containsExactly("dentistry", "surgery");
+	}
+
+	@Test
+	void getFullNameCombinesFirstAndLastName() {
+		Vet vet = new Vet();
+		vet.setFirstName("James");
+		vet.setLastName("Carter");
+		assertThat(vet.getFullName()).isEqualTo("James Carter");
+	}
+
 }

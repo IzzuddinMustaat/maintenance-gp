@@ -15,6 +15,8 @@
  */
 package org.springframework.samples.petclinic.model;
 
+import java.util.Objects;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.validation.constraints.NotBlank;
@@ -55,7 +57,7 @@ public class Person extends BaseEntity {
 	}
 
 	public String getFullName() {
-		return this.firstName + " " + this.lastName;
+		return (Objects.toString(this.firstName, "") + " " + Objects.toString(this.lastName, "")).strip();
 	}
 
 }

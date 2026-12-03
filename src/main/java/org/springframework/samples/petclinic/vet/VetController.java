@@ -45,6 +45,10 @@ class VetController {
 	@GetMapping("/vets.html")
 	public String showVetList(@RequestParam(defaultValue = "1") int page, Model model,
 			RedirectAttributes redirectAttributes) {
+		if (page < 1) {
+			redirectAttributes.addAttribute("page", 1);
+			return "redirect:/vets.html";
+		}
 		Page<Vet> paginated = findPaginated(page);
 		if (page < 1 || page > Math.max(paginated.getTotalPages(), 1)) {
 			redirectAttributes.addAttribute("page", 1);

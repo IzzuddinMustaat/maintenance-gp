@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledInNativeImage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
@@ -35,6 +36,7 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -92,12 +94,30 @@ class VetControllerTests {
 	}
 
 	@Test
-	void showVetListRedirectsOutOfBoundsPageToFirstPage() throws Exception {
-		for (int page : List.of(0, 2)) {
+	void showVetListRedirectsNonPositivePageWithoutQueryingRepository() throws Exception {
+		for (int page : List.of(-1, 0)) {
 			mockMvc.perform(get("/vets.html").param("page", Integer.toString(page)))
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrl("/vets.html?page=1"));
 		}
+		then(this.vets).shouldHaveNoInteractions();
+	}
+
+	@Test
+	void showVetListRedirectsOutOfBoundsPageToFirstPage() throws Exception {
+		mockMvc.perform(get("/vets.html").param("page", "2"))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(redirectedUrl("/vets.html?page=1"));
+	}
+
+	@Test
+	void showVetListEmptyPage() throws Exception {
+		given(this.vets.findAll(any(Pageable.class))).willReturn(Page.empty());
+
+		mockMvc.perform(get("/vets.html").param("page", "1"))
+			.andExpect(status().isOk())
+			.andExpect(model().attribute("totalItems", 0L))
+			.andExpect(view().name("vets/vetList"));
 	}
 
 	@Test
