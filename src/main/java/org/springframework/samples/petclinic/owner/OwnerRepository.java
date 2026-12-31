@@ -45,6 +45,17 @@ public interface OwnerRepository extends JpaRepository<Owner, Integer> {
 	Page<Owner> findByLastNameStartingWith(String lastName, Pageable pageable);
 
 	/**
+	 * Retrieve {@link Owner}s whose last name and telephone both start with the given
+	 * values. Owners without a telephone never match, so use
+	 * {@link #findByLastNameStartingWith(String, Pageable)} when no telephone is given.
+	 * @param lastName last name to search for, empty for any
+	 * @param telephone telephone to search for
+	 * @return the matching {@link Owner}s, empty if none are found
+	 */
+	Page<Owner> findByLastNameStartingWithAndTelephoneStartingWith(String lastName, String telephone,
+			Pageable pageable);
+
+	/**
 	 * Retrieve an {@link Owner} from the data store by id.
 	 * <p>
 	 * This method returns an {@link Optional} containing the {@link Owner} if found. If

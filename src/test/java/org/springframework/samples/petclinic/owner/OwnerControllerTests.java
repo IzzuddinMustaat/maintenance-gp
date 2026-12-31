@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -33,6 +34,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItem;
@@ -232,6 +235,68 @@ class OwnerControllerTests {
 			.andExpect(model().attributeHasFieldErrorCode("owner", "lastName", "notFound"))
 			.andExpect(view().name("owners/findOwners"));
 
+	}
+
+	@Test
+	void findFormHasTelephoneField() throws Exception {
+		mockMvc.perform(get("/owners/find")).andExpect(content().string(containsString("name=\"telephone\"")));
+	}
+
+	@Test
+	void processFindFormByTelephone() throws Exception {
+		given(this.owners.findByLastNameStartingWithAndTelephoneStartingWith(eq(""), eq("6085551023"),
+				any(Pageable.class)))
+			.willReturn(new PageImpl<>(List.of(george())));
+
+		mockMvc.perform(get("/owners").param("telephone", " 6085551023 "))
+			.andExpect(redirectedUrl("/owners/" + TEST_OWNER_ID));
+	}
+
+	// An owner without a telephone must still be found by last name
+	@Test
+	void processFindFormWithBlankTelephoneSearchesByLastNameOnly() throws Exception {
+		mockMvc.perform(get("/owners").param("lastName", "Franklin").param("telephone", " "))
+			.andExpect(redirectedUrl("/owners/" + TEST_OWNER_ID));
+
+		verify(this.owners).findByLastNameStartingWith(eq("Franklin"), any(Pageable.class));
+	}
+
+	@Test
+	void processFindFormByTelephoneNoOwnersFound() throws Exception {
+		given(this.owners.findByLastNameStartingWithAndTelephoneStartingWith(eq(""), eq("999"), any(Pageable.class)))
+			.willReturn(Page.empty());
+
+		mockMvc.perform(get("/owners").param("telephone", "999"))
+			.andExpect(view().name("owners/findOwners"))
+			.andExpect(content().string(containsString("has not been found")));
+	}
+
+	@Test
+	void pageLinksKeepTheSearch() throws Exception {
+		given(this.owners.findByLastNameStartingWithAndTelephoneStartingWith(eq("Frank"), eq("608"),
+				any(Pageable.class)))
+			.willReturn(new PageImpl<>(List.of(george(), george()), PageRequest.of(1, 5), 12));
+
+		String html = mockMvc
+			.perform(get("/owners").param("page", "2").param("lastName", "Frank").param("telephone", "608"))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+
+		// pages 1 and 3, then first, previous, next and last
+		assertThat(html.split("href=\"/owners\\?page=[13]&amp;lastName=Frank&amp;telephone=608\"", -1)).hasSize(7);
+		assertThat(html.split("href=\"/owners\\?", -1)).hasSize(7);
+	}
+
+	@Test
+	void outOfBoundsPageRedirectKeepsTheTelephone() throws Exception {
+		given(this.owners.findByLastNameStartingWithAndTelephoneStartingWith(eq("Frank"), eq("608"),
+				any(Pageable.class)))
+			.willReturn(new PageImpl<>(List.of(george())));
+
+		mockMvc.perform(get("/owners").param("page", "9").param("lastName", "Frank").param("telephone", "608"))
+			.andExpect(redirectedUrl("/owners?page=1&lastName=Frank&telephone=608"));
 	}
 
 	@Test

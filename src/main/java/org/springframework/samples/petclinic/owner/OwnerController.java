@@ -98,12 +98,16 @@ class OwnerController {
 			lastName = lastName.strip();
 		}
 
-		// find owners by last name
-		Page<Owner> ownersResults = findPaginatedForOwnersLastName(page, lastName);
+		String telephone = owner.getTelephone() == null ? "" : owner.getTelephone().strip();
+
+		Page<Owner> ownersResults = findPaginatedOwners(page, lastName, telephone);
 		if (page < 1 || page > Math.max(ownersResults.getTotalPages(), 1)) {
 			redirectAttributes.addAttribute("page", 1);
 			if (!lastName.isEmpty()) {
 				redirectAttributes.addAttribute("lastName", lastName);
+			}
+			if (!telephone.isEmpty()) {
+				redirectAttributes.addAttribute("telephone", telephone);
 			}
 			return "redirect:/owners";
 		}
@@ -120,7 +124,9 @@ class OwnerController {
 			return "redirect:/owners/" + owner.getId();
 		}
 
-		// multiple owners found
+		// multiple owners found, the page links repeat the search
+		model.addAttribute("lastName", lastName);
+		model.addAttribute("telephone", telephone);
 		return addPaginationModel(page, model, ownersResults);
 	}
 
@@ -133,11 +139,12 @@ class OwnerController {
 		return "owners/ownersList";
 	}
 
-	private Page<Owner> findPaginatedForOwnersLastName(int page, String lastname) {
+	private Page<Owner> findPaginatedOwners(int page, String lastName, String telephone) {
 		int pageSize = 5;
 		int validatedPage = Math.max(page, 1);
 		Pageable pageable = PageRequest.of(validatedPage - 1, pageSize);
-		return owners.findByLastNameStartingWith(lastname, pageable);
+		return telephone.isEmpty() ? owners.findByLastNameStartingWith(lastName, pageable)
+				: owners.findByLastNameStartingWithAndTelephoneStartingWith(lastName, telephone, pageable);
 	}
 
 	@GetMapping("/owners/{ownerId}/edit")

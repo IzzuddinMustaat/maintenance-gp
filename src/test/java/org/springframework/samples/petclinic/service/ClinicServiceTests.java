@@ -30,7 +30,9 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.samples.petclinic.owner.Pet;
@@ -93,6 +95,27 @@ class ClinicServiceTests {
 
 		owners = this.owners.findByLastNameStartingWith("Daviss", pageable);
 		assertThat(owners).isEmpty();
+	}
+
+	@Test
+	void shouldFindOwnersByTelephone() {
+		Page<Owner> found = this.owners.findByLastNameStartingWithAndTelephoneStartingWith("", "6085551023", pageable);
+		assertThat(found).extracting(Owner::getLastName).containsExactly("Franklin");
+
+		found = this.owners.findByLastNameStartingWithAndTelephoneStartingWith("Davis", "6085551749", pageable);
+		assertThat(found).extracting(Owner::getFirstName).containsExactly("Betty");
+
+		found = this.owners.findByLastNameStartingWithAndTelephoneStartingWith("", "608555", PageRequest.of(0, 5));
+		assertThat(found.getTotalElements()).isEqualTo(10);
+		assertThat(found.getTotalPages()).isEqualTo(2);
+	}
+
+	@Test
+	void shouldFindOwnerWithoutTelephoneByLastName(@Autowired JdbcTemplate jdbc) {
+		jdbc.update(
+				"INSERT INTO owners (first_name, last_name, address, city) VALUES ('No', 'Phone', 'Street', 'City')");
+
+		assertThat(this.owners.findByLastNameStartingWith("Phone", pageable)).hasSize(1);
 	}
 
 	@Test
