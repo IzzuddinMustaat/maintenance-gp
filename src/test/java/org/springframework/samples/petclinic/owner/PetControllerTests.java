@@ -36,6 +36,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -211,8 +213,38 @@ class PetControllerTests {
 			.andExpect(view().name("redirect:/owners/{ownerId}"));
 	}
 
+	@Test
+	void editFormLoadsTheOwnerOnce() throws Exception {
+		mockMvc.perform(get("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID))
+			.andExpect(status().isOk());
+
+		verify(this.owners).findById(TEST_OWNER_ID);
+	}
+
+	@Test
+	void missingOwnerOrPetIsNotFound() throws Exception {
+		mockMvc.perform(get("/owners/999/pets/new")).andExpect(status().isNotFound());
+		mockMvc.perform(get("/owners/999/pets/{petId}/edit", TEST_PET_ID)).andExpect(status().isNotFound());
+		mockMvc.perform(get("/owners/{ownerId}/pets/999/edit", TEST_OWNER_ID)).andExpect(status().isNotFound());
+	}
+
 	@Nested
 	class ProcessUpdateFormHasErrors {
+
+		// The edited pet comes before the real clash, so a check that stops at the
+		// first match misses it.
+		@Test
+		void processUpdateFormWithNameOfLaterPet() throws Exception {
+			mockMvc
+				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID).param("name", "doggy")
+					.param("type", "hamster")
+					.param("birthDate", "2015-02-12"))
+				.andExpect(status().isOk())
+				.andExpect(model().attributeHasFieldErrorCode("pet", "name", "duplicate"))
+				.andExpect(view().name("pets/createOrUpdatePetForm"));
+
+			verify(owners, never()).saveAndFlush(any(Owner.class));
+		}
 
 		@Test
 		void processUpdateFormWithDuplicateName() throws Exception {

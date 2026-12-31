@@ -73,6 +73,12 @@ class VisitControllerTests {
 	}
 
 	@Test
+	void missingOwnerOrPetIsNotFound() throws Exception {
+		mockMvc.perform(get("/owners/999/pets/{petId}/visits/new", TEST_PET_ID)).andExpect(status().isNotFound());
+		mockMvc.perform(get("/owners/{ownerId}/pets/999/visits/new", TEST_OWNER_ID)).andExpect(status().isNotFound());
+	}
+
+	@Test
 	void processNewVisitFormSuccess() throws Exception {
 		mockMvc
 			.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
