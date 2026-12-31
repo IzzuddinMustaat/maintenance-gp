@@ -6,6 +6,28 @@
 
   <h2 th:text="#{vets}">Veterinarians</h2>
 
+  <form th:action="@{/vets.html}" method="get" class="form-inline">
+
+      <label for="specialty">Filter by Speciality:</label>
+
+      <select name="specialty" id="specialty" class="form-control">
+          <option value="">All Specialities</option>
+
+          <option th:each="s : ${specialties}"
+                  th:value="${s}"
+                  th:text="${s}"
+                  th:selected="${s == selectedSpecialty}">
+          </option>
+      </select>
+
+      <button type="submit" class="btn btn-primary">
+          Filter
+      </button>
+
+  </form>
+
+<br>
+
   <table id="vets" class="table table-striped">
     <thead>
       <tr>
