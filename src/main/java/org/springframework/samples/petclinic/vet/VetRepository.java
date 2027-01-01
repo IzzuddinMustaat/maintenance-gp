@@ -35,6 +35,7 @@ import java.util.Collection;
  * @author Sam Brannen
  * @author Michael Isvy
  */
+
 public interface VetRepository extends Repository<Vet, Integer> {
 
 	/**
@@ -43,6 +44,8 @@ public interface VetRepository extends Repository<Vet, Integer> {
 	 */
 	@Transactional(readOnly = true)
 	@Cacheable("vets")
+	@Override
+	@EntityGraph(attributePaths = { "specialties" })
 	Collection<Vet> findAll() throws DataAccessException;
 
 	/**
@@ -53,6 +56,8 @@ public interface VetRepository extends Repository<Vet, Integer> {
 	 */
 	@Transactional(readOnly = true)
 	@Cacheable("vets")
+	@Override
+	@EntityGraph(attributePaths = { "specialties" })
 	Page<Vet> findAll(Pageable pageable) throws DataAccessException;
 
 }
